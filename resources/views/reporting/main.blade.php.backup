@@ -1,0 +1,275 @@
+@extends('layouts.simple')
+@section('css_before')
+    <link rel="stylesheet" href="{{ asset('/js/plugins/select2/css/select2.min.css') }}" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('/js/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css') }}" />
+@endsection
+@section('js_before')
+    <script src="{{ asset('/js/plugins/select2/js/select2.full.min.js') }}"></script>
+    <script src="{{ asset('/js/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}" type="text/javascript"></script>
+    <script>jQuery(function(){ Dashmix.helpers(['datepicker', 'select2']); });</script>
+@endsection
+@section('content')
+<!-- Page Content -->
+<div class="content">
+    <!-- Quick Overview -->
+    <h2 class="content-heading">
+        <i class="fa fa-angle-right text-muted mr-1"></i> REPORTING
+    </h2>
+    <!-- END Quick Overview -->
+    <div class="block block-rounded invisible" data-toggle="appear">
+        
+        <div class="block-content">
+            <h6 class="text-left">REPORTING ORDER</h6>
+            <div class="form-group row">
+                    <div class="input-group col-md-12">
+                        <input type="hidden" class="form-control col-4" id="button_action"  placeholder="Search"> 
+                        <input type="text" class="form-control col-4" id="srcField5"  placeholder="Search"> 
+                        <div class="input-group-prepend col-2">
+                            <button 
+                                id="search-btn-all" 
+                                type="button" 
+                                class="btn btn-primary w-100"> Search
+                            </button>
+                        </div> 
+                        <div class="col-md-2">
+                        <div class="dropdown push m-0">
+                            <button type="button" class="btn btn-primary" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" onclick="$(this).next().toggle()">
+                                <i class="fa fa-fw fa-filter mr-1"></i>
+                                Filter
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-lg">
+                                <div class="form-group row">
+                                    <div class="col-sm-12">
+                                        <select id="driver-filter"
+                                            class="js-select2 form-control driver-filter" 
+                                            style="width: 100%;" 
+                                            data-placeholder="Pilih driver">
+                                                <option value="">Pilih Driver</option>
+                                                @isset($drivers)
+                                                    @foreach($drivers as $driver)
+                                                        <option value="{{$driver->driver_id}}" >{{$driver->user->name ?? ''}}</option>
+                                                    @endforeach
+                                                @endisset
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-12 text-center">
+                                        Dari Tanggal
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-12">
+                                        <input type="text" autocomplete="off" class="text-center js-datepicker form-control w-100" 
+                                            required id="tanggal" name="tanggal" data-week-start="1" 
+                                            data-autoclose="true" data-today-highlight="true" placeholder="dd-mm-yyyy" 
+                                            data-date-format="dd-mm-yyyy" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-12 text-center">
+                                        s/d
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-12">
+                                        <input type="text" autocomplete="off" class="text-center js-datepicker form-control w-100" 
+                                            required id="tanggal_end" name="tanggal_end" data-week-start="1" 
+                                            data-autoclose="true" data-today-highlight="true" placeholder="dd-mm-yyyy" 
+                                            data-date-format="dd-mm-yyyy" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-12">
+                                        <select id="status-filter"
+                                            class="form-control status-filter" 
+                                            style="width: 100%;" 
+                                            data-placeholder="Pilih status">
+                                                <option value="">Pilih Status</option>
+                                                @foreach ($status as $idx => $stat)
+                                                    <option value="{!! $idx !!}">{!! $stat !!}</option>
+                                                @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="text-right mb-1">
+                                    <button type="button" class="btn btn-sm text-right btn-primary" id="filter-data">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-2 input-group-prepend">
+                        <button class="btn btn-success float-right link-button exportOrderManager">
+                            <i class="fa fa-excel"></i> Export  
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <div class="table-responsive">
+                    <table id="table_form" class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination" style="width:100%">
+                    <thead class="text-center" >
+                        <tr>
+                            <th>Order Id</th>
+                            <th>Customer Name</th>
+                            <th>Customer Phone No</th>
+                            <th>Driver Name</th>
+                            <th>Tanggal Order</th>
+                            <th>Lokasi</th>
+                            <th>Detail Order</th>
+                            <th>Nominal</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody >
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    @include('reporting.modal.modal-reporting')
+</div>
+<!-- END Page Content -->
+
+
+
+<script type="text/javascript">
+    
+    $( document ).ready(function() {
+
+        listdata();
+        $( "#filter-data" ).click(function() {
+            var search = $('#srcField5').val();
+            var driver = $('#driver-filter').val();
+            var tanggal = $('#tanggal').val();
+            var status = $('#status-filter').val();
+            var tanggal_end = $('#tanggal_end').val();
+            var button = 'filter';
+            $('#button_action').val('filter');
+
+            if(driver != '' || tanggal != '' || tanggal_end != '' || status != '')
+            {
+                $('#table_form').DataTable().destroy();
+                listdata(search,driver,tanggal,button,tanggal_end,status);
+            }
+            else
+            {
+                $('#table_form').DataTable().destroy();
+                listdata();
+            }
+        });
+
+        $( "#search-btn-all" ).click(function() {
+            var search = $('#srcField5').val();
+            var driver = $('#driver-filter').val();
+            var tanggal = $('#tanggal').val();
+            var status = $('#status-filter').val();
+            var tanggal_end = $('#tanggal_end').val();
+            var button = 'search';
+            $('#button_action').val('search');
+
+            if(search != '')
+            {
+                $('#table_form').DataTable().destroy();
+                listdata(search,driver,tanggal,button,tanggal_end);
+            }
+            else
+            {
+                $('#table_form').DataTable().destroy();
+                listdata();
+            }
+        });
+
+        $("#srcField5").on('keyup', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+                var search = $('#srcField5').val();
+                var driver = $('#driver-filter').val();
+                var tanggal = $('#tanggal').val();
+                var tanggal_end = $('#tanggal_end').val();
+                var button = 'search';
+                $('#button_action').val('search');
+                if(search != '')
+                {
+                    $('#table_form').DataTable().destroy();
+                    listdata(search,driver,tanggal,button,tanggal_end,status);
+                }
+                else
+                {
+                    $('#table_form').DataTable().destroy();
+                    listdata();
+                }
+            }
+        });
+
+        function listdata(search = '',driver = '', tanggal = '', button = '', tanggal_end = '', status=''){
+            // create table form using datatable
+            var table = $('#table_form').DataTable( {
+                processing: true,
+                serverSide: true,
+                aaSorting:[[0,'asc']],
+                columnDefs: [{ 
+                            orderable: false, 
+                            targets: [-1]
+                        }],
+                ajax:{
+                        "url"       : "reporting/getData",
+                        "dataType"  : "json",
+                        "type"      : "post",
+                        "data"      :
+                                        { 
+                                            _token: "{{csrf_token()}}",
+                                            search: search,
+                                            driver: driver,
+                                            tanggal: tanggal,
+                                            status: status,
+                                            tanggal_end: tanggal_end,
+                                            button: button
+                                        }
+                    },
+                columns: [
+                    { "data": "Order Id"},
+                    { "data": "Customer Name"},
+                    { "data": "Customer Phone No"},
+                    { "data": "Driver Name"},
+                    { "data": "Tanggal Order"},
+                    { "data": "Lokasi"},
+                    { "data": "Detail Order"},
+                    { "data": "Nominal"},
+                    { "data": "Status"},
+                ],
+                language: {
+                    search: '',
+                    searchPlaceholder: "Search...",
+                    paginate: {
+                            first: '<i class="fa fa-angle-double-left"></i>',
+                            previous: '<i class="fa fa-angle-left"></i>',
+                            next: '<i class="fa fa-angle-right"></i>',
+                            last: '<i class="fa fa-angle-double-right"></i>'
+                        }
+                },
+
+            });
+            $('.dataTables_filter').addClass('d-none');
+        }
+
+        // hide Search Datatable
+        $('.dataTables_filter').addClass('d-none');
+        $('.dt-user').addClass("hide");
+
+    });
+
+    $(".exportOrderManager").click(function (e) {
+        var search  = $('#srcField5').val();
+        var driver  = $('#driver-filter').val();
+        var tanggal = $('#tanggal').val();
+        var status  = $('#status-filter').val();
+        var tanggal_end = $('#tanggal_end').val();
+        var button  = $('#button_action').val();
+        window.location.href = '/reporting/excel?search='+search+'&driver='+driver+'&status='+status+'&tanggal='+tanggal+'&button='+button+'&tanggal_end='+tanggal_end;
+    });
+
+
+    
+</script>
+
+@endsection 

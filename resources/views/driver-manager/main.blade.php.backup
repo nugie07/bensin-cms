@@ -1,0 +1,222 @@
+@extends('layouts.simple')
+
+@section('content')
+<!-- Page Content -->
+<div class="content">
+    <!-- Quick Overview -->
+    <h2 class="content-heading">
+        <i class="fa fa-angle-right text-muted mr-1"></i> DRIVER MANAGER 
+    </h2>
+    <!-- END Quick Overview -->
+    <div class="block block-rounded invisible" data-toggle="appear">
+        
+        <div class="block-content">
+            <h6 class="text-left">DAFTAR ALL DRIVER MANAGER</h6>
+
+            <div class="form-group row">
+                <div class="block-content">
+
+                    <div class="input-group">
+                        <input type="text" class="form-control col-7" id="srcField5"  placeholder="Search"> 
+                        <div class="input-group-prepend col-2">
+                            <button 
+                                id="search-btn-all" 
+                                type="button" 
+                                class="btn btn-primary w-100">
+                                <i class="fa fa-search mr-1"></i> Search
+                            </button>
+                        </div> 
+                        <div class="col-md-3 right-margin">
+                            <a href="driver-manager/add-driver-manager">
+                                <button class="btn btn-success float-right link-button">
+                                    <i class="fa fa-plus"></i> Tambah Data  
+                                </button>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                    <table id="table_form" class="table table-bordered table-striped table-vcenter js-dataTable-full-pagination" style="width:100%">
+                    <thead class="text-center" >
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Country</th>
+                            <th>Product</th>
+                            <th>Phone Number</th>
+                            <th>Status</th>
+                            <th style="width:10%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody >
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+    @include('driver-manager.modal.modal-driver-manager')
+</div>
+<!-- END Page Content -->
+
+
+
+<script type="text/javascript">
+    $( document ).ready(function() {
+
+        listdata();
+        
+        $( "#search-btn-all" ).click(function() {
+            var filter_data = $('#srcField5').val();
+            if(filter_data != '')
+            {
+                $('#table_form').DataTable().destroy();
+                listdata(filter_data);
+            }
+            else
+            {
+                $('#table_form').DataTable().destroy();
+                listdata();
+            }
+        });
+
+        $("#srcField5").on('keyup', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+                var filter_data = $('#srcField5').val();
+                if(filter_data != '')
+                {
+                    $('#table_form').DataTable().destroy();
+                    listdata(filter_data);
+                }
+                else
+                {
+                    $('#table_form').DataTable().destroy();
+                    listdata();
+                }
+            }
+        });
+
+        function listdata(filter_data = '', filter= ''){
+
+            var table = $('#table_form').dataTable({
+                processing: true,
+                serverSide: true,
+                aaSorting:[[0,'asc']],
+                columnDefs: [{ 
+                            orderable: false, 
+                            targets: [-1]
+                        }],
+                ajax: {
+                    url: "driver-manager/getData",
+                    type: 'GET',
+                    data: function (d) {
+                        d.search = filter_data,
+                        d.filter = filter
+                    }
+                },
+                columns: [
+                        { data: 'user.name', "bSortable": true, name: 'user.name', defaultContent: '' },
+                        { data: 'user.email', "bSortable": true, name: 'user.email', defaultContent: '' },
+                        { data: 'user.country.name', "bSortable": true, name: 'user.country.name', defaultContent: '' },
+                        { data: 'product_driver.product.name', "bSortable": true, name: 'product_driver.product.name', defaultContent: '' },
+                        { data: 'user.phone_number', "bSortable": true, name: 'user.phone_number', defaultContent: '' },
+                        { data: 'status_keterangan', "bSortable": true, name: 'status_keterangan', defaultContent: '' },
+                        { data: 'action', name: 'action' }
+                    ],
+                columnDefs: [{ 
+                            orderable: false, 
+                            targets: [0,-1]
+                        }],
+                order: [[1, 'desc']]
+            });
+
+
+            // hide Search Datatable
+            $('.dataTables_filter').addClass('d-none');
+        }
+
+        // hide Search Datatable
+        $('.dataTables_filter').addClass('d-none');
+        $('.dt-user').addClass("hide");
+
+    });
+    function modalEdit(driver_id) {
+        $('#setting-produk').on('show.bs.modal', function(e) {
+            
+        });
+        $('#form-setting-produk').attr('action', '/driver-manager/produk-setting/'+driver_id);
+
+        $.ajax({
+            url: '/driver-manager/get-produk-setting/'+driver_id,
+            type: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                $('#product_id').val(data.product_id);
+                $('#is_station').val(data.is_station);
+                $('#standby_start_time').val(data.standby_start_time);
+                $('#standby_end_time').val(data.standby_end_time);
+                $('#latitude').val(data.latitude);
+                $('#longitude').val(data.longitude);
+                $('#address').val(data.address);
+            }
+        })
+        $('#setting-produk').modal('show');
+    }
+
+    function closeProdukSetting() {
+        $('#setting-produk').modal('hide');
+    }
+
+    // function modalEdit(driver_id, product_id = false) {
+            // reinitialitation form input in form edit
+            // $('#form-edit').find('.form-control')
+            //     .val(null)
+            //     .trigger('change')
+            //     .removeClass('is-invalnik text-danger');
+
+            
+            // $('#form-edit').find('[name="driver_id"]').val(driver_id);
+            // if(product_id != ''){
+            //     $('#form-edit').find('[name="product_id"]').val(product_id).change();
+            // }
+            // $('#modal-edit').modal('show');
+
+            // $.ajax({
+            //     url: '/group-master/' + nik,
+            //     method: 'GET',
+            //     dataType: 'json',
+            //     success: function(data) {
+            //         loaderOff();
+            //         if( data.statusCode !== 200 ) {
+            //             Swal.fire({
+            //                 title: data.statusCode,
+            //                 text: data.message,
+            //                 type: 'error',
+            //             });
+            //         }
+            //         $('#form-edit').find('[name="id"]').val(data.data.data[0].id);
+            //         $('#form-edit').find('[name="group_name"]').val(data.data.data[0].group_master);
+            //         if(data.data.data[0].is_active == '1'){
+            //             document.getElementById("is_active_edit").checked = true;
+            //         }else{
+            //             document.getElementById("is_active_edit").checked = false;
+            //         }
+            //         $('#modal-edit').modal('show');
+            //     },
+            //     error: function(xhr) {
+            //         loaderOff();
+            //         Swal.fire({
+            //             title: xhr.status,
+            //             text: xhr.statusText,
+            //             type: 'error',
+            //         });
+            //     },
+            // });
+        // }
+</script>
+
+@endsection 
